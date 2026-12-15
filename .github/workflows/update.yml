@@ -1,0 +1,41 @@
+  name: update
+
+  on:
+    repository_dispatch:
+          types:[submodule-updated]
+    workflow_dispatch:
+  
+  permissions:
+     contents: write
+  
+  concurrency:
+     group: update-submodules
+     cancel-in-progress: false
+  jobs:
+   update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o ADM com submódulos
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          token: ${{ secrets.segredo }}
+
+      - name: Atualizar submódulos para o último commit da main
+        run: git submodule update --init --remote
+
+      - name: Commit e push se houve mudança
+        env:
+          ORIGEM: ${{ github.event.client_payload.repo }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet; then
+            echo "Nenhum submódulo mudou. Nada a fazer."
+            exit 0
+          fi
+
+          git add -A
+          git commit -m "chore: atualiza submódulos (origem: ${ORIGEM:-manual})"
+          git push
