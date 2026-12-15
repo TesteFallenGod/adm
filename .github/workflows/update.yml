@@ -1,18 +1,19 @@
-  name: update
+name: update
 
-  on:
-    repository_dispatch:
-          types:[submodule-updated]
-    workflow_dispatch:
-  
-  permissions:
-     contents: write
-  
-  concurrency:
-     group: update-submodules
-     cancel-in-progress: false
-  jobs:
-   update:
+on:
+  repository_dispatch:
+    types: [submodule-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-submodules
+  cancel-in-progress: false
+
+jobs:
+  update:
     runs-on: ubuntu-latest
     steps:
       - name: Baixar o ADM com submódulos
